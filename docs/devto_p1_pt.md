@@ -201,7 +201,7 @@ A rodada perfilada não vale como número de desempenho; o profiler deixa o serv
 
 ## 12. Reproduza
 
-Código, notebooks, gabarito e resultados brutos: **[LINK DO REPOSITÓRIO]**.
+Código, notebooks, gabarito e resultados brutos: https://github.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu.
 
 1. Monte as entradas na sua máquina: `python3 src/build_colab_inputs.py --pids data/pids.txt --out data/colab_inputs` (baixa os PDFs e gera o `colab_inputs.zip`).
 2. Abra `notebooks/01_extraction_colab_v5e1.ipynb` (pipeline completo) ou `notebooks/02_fair_round_colab_v5e1.ipynb` (tempos aquecidos e repetidos) no Colab com runtime **TPU v5e-1** e suba o zip quando pedir.

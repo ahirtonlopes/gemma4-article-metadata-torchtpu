@@ -199,7 +199,7 @@ The profiled run is not a performance number; profiling slows the server.
 
 ## 12. Reproduce it
 
-Code, notebooks, gold labels and raw results: **[LINK TO REPO]**.
+Code, notebooks, gold labels and raw results: https://github.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu.
 
 1. Build the inputs on your machine: `python3 src/build_colab_inputs.py --pids data/pids.txt --out data/colab_inputs` (downloads the PDFs, writes `colab_inputs.zip`).
 2. Open `notebooks/01_extraction_colab_v5e1.ipynb` (full pipeline) or `notebooks/02_fair_round_colab_v5e1.ipynb` (warm, repeated timing) in Colab with a **TPU v5e-1** runtime, and upload the zip when asked.
