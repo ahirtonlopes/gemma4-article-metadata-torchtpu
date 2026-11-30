@@ -1,0 +1,10 @@
+feature,ok,error,reply
+flat_object,True,,"{   ""name"": ""Maria Silva"",   ""age"": 31 }"
+nested_object,True,,"{   ""person"": {     ""name"": ""Maria Silva""   } }"
+array_of_strings,True,,"{   ""languages"": [     ""Portuguese"",     ""English""   ] }"
+array_of_objects,True,,"{   ""items"": [     {       ""k"": ""name"",       ""v"": ""Maria Silva""     },     {       ""k"": ""age"",       ""v"": ""31""     },  "
+enum,True,,"{   ""city"": ""Recife"" }"
+integer_range,True,,"{   ""age"": 31 }"
+string_pattern,True,,"{   ""zip"": ""51010-000"" }"
+nullable_anyof,True,,"{   ""phone"": ""N/A"" }"
+additional_properties_false,True,,"{   ""name"": ""Maria Silva"" }"

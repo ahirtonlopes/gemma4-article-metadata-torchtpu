@@ -1,0 +1,7 @@
+mode,constrained,n,concurrency,http_errors,valid_json_rate,wall_s,articles_per_s,out_tok_per_s,prompt_tokens_mean,ttft_p50_s,ttft_p95_s,lat_p50_s,lat_p95_s,cost_per_1k_usd,first_error,model,prefix_caching,title_exact,title_sim,authors_f1,affiliations_f1,keywords_f1,abstract_sim,doi_exact,language_ok
+text,True,40,8,0,1.0,27.9,1.431,728.2,1064.0,0.08,1.12,4.83,9.88,0.52,,google/gemma-4-E2B-it,True,0.8,0.911,0.717,0.964,0.784,0.816,0.575,1.0
+text,False,40,8,0,1.0,27.8,1.439,861.6,1296.0,0.07,0.29,4.65,8.06,0.52,,google/gemma-4-E2B-it,True,0.825,0.923,0.778,0.965,0.797,0.813,0.55,1.0
+image,True,40,8,0,0.95,110.4,0.362,152.0,419.0,0.16,80.28,3.89,88.19,2.07,,google/gemma-4-E2B-it,True,0.816,0.892,0.434,0.781,0.439,0.599,0.026,0.921
+image,False,40,8,0,0.975,52.4,0.764,350.3,651.0,0.15,21.4,5.12,26.66,0.98,,google/gemma-4-E2B-it,True,0.821,0.898,0.404,0.76,0.447,0.584,0.103,0.923
+text,True,40,8,0,1.0,34.5,1.161,590.7,1064.0,0.08,7.99,5.14,16.06,0.65,,google/gemma-4-E2B-it,False,0.8,0.911,0.717,0.964,0.784,0.816,0.575,1.0
+image,True,40,8,0,0.925,108.4,0.369,165.6,419.0,0.15,78.06,4.0,86.38,2.03,,google/gemma-4-E2B-it,False,0.811,0.889,0.435,0.823,0.418,0.579,0.054,0.946
