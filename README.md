@@ -54,6 +54,10 @@ Also measured: nine JSON-schema features (all replies obeyed their schema), pref
 
 Hugging Face token: Gemma 4 is, to my knowledge, Apache 2.0 and the runs worked without one. If the download is refused, store a token in Colab Secrets as `HF_TOKEN` and run that cell with the tab in the foreground.
 
+## Disclaimer
+
+This is an independent project. It is not affiliated with or endorsed by SciELO, Google or the vLLM project. It uses article metadata from SciELO's public ArticleMeta API for articles whose JATS XML declares a Creative Commons CC-BY license; the SciELO name appears only to say where the data comes from.
+
 ## Data and licensing
 
 `data/gold_sample.jsonl` has the authors' e-mail addresses that appear in the affiliation text replaced by `[e-mail removed]`. Scoring compares institution names, so this does not change the results (one affiliation without an institution name falls back to its text, which is the only place it could matter).
