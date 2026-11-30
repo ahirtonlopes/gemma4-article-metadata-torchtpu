@@ -35,6 +35,7 @@ Also measured: nine JSON-schema features (all replies obeyed their schema), pref
 | `data/gold_sample.jsonl`, `data/pids.txt` | the 40 articles' identifiers, DOIs and metadata |
 | `results/` | raw results: cold first run, warm repetitions, the feature probe |
 | `tools/make_figures.py` | rebuilds the charts in `docs/img/` from `results/` (needs matplotlib and pandas) |
+| `tools/make_diagrams.py` | rebuilds the process diagrams in `docs/img/` (needs matplotlib) |
 
 ## Reproduce
 

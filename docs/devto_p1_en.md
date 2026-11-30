@@ -5,8 +5,6 @@ description: "Turn the first page of a Portuguese research article into schema-v
 tags: tpu, vllm, gemma, python
 ---
 
-<!-- Images: after the repo exists, replace docs/img/... with https://raw.githubusercontent.com/<USER>/gemma4-scielo-metadata-torchtpu/main/docs/img/... -->
-
 Every research article starts with the same things: title, authors, affiliations, abstract, keywords, funding, DOI. Getting them out of a PDF into clean, structured data is boring work, and it is exactly the kind of job a small language model can do if you **force its output into a schema**.
 
 In this guide you will serve **Gemma 4 E2B** on a **free Colab TPU v5e-1**, ask it for JSON that follows a schema, and score the answers against ground truth on 40 open-access articles from SciELO Brazil. You will also see where it fails: reading page images, for example, is far worse than reading text.
@@ -20,6 +18,10 @@ In this guide you will serve **Gemma 4 E2B** on a **free Colab TPU v5e-1**, ask 
 - when prefix caching helps, and why you must check the answers, not only the speed, when you turn it on; what a profile looks like
 
 **What you need:** a Google account for Colab and basic Python. No cloud credits.
+
+## The big picture
+
+![The experiment: SciELO XML gives the gold labels; the PDF first page goes to Gemma 4 on vLLM-TorchTPU with a JSON schema; the JSON answer is scored against the gold](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_pipeline.png)
 
 ## 1. The task, with an example
 
@@ -51,6 +53,8 @@ and returns this (shortened):
 
 Title, language, authors and affiliation match the ground truth. **Where it went wrong:** the abstract is the English one, although the instruction asks for the abstract in the article's main language (Portuguese). My abstract score takes the best match over the languages the XML has, so this error costs nothing in the numbers; a stricter score would count it (see Limits).
 
+![One real article: title, language, authors and affiliation are right, the abstract came back in English](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_example_io.png)
+
 The model reads the **first page** (text or image) and fills this schema:
 
 ```json
@@ -76,6 +80,8 @@ The model never sees the XML; it sees the PDF's first page. SciELO's PDF endpoin
 
 Open `notebooks/01_extraction_colab_v5e1.ipynb`, set the runtime to **TPU v5e-1** and run it in order. It installs `vllm-torchtpu` in a Python 3.12 virtualenv (the Colab kernel is 3.13, and only one process can own the TPU, so the notebook never imports torch itself) and prints the installed versions.
 
+![The Colab kernel sends HTTP requests to a vLLM server in a Python 3.12 virtualenv, which owns the TPU v5e-1](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_colab_architecture.png)
+
 ```bash
 vllm serve google/gemma-4-E2B-it --tensor-parallel-size 1 --port 8000 \
   --structured-outputs-config '{"backend": "xgrammar"}' \
@@ -89,6 +95,8 @@ vllm serve google/gemma-4-E2B-it --tensor-parallel-size 1 --port 8000 \
 - `Using token paddings: [16, 32, 64, 128, 256, 512, 1024, 2048]`
 
 ## 4. Step 3: ask for JSON, then score it
+
+![The JSON schema allows only the tokens pt, en and es after the language key; other tokens are blocked](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_structured_output.png)
 
 The system prompt carries the instruction; the article comes last, so every request starts with the same text. The request uses `response_format` with `json_schema`. The harness in `src/bench.py` scores each field against the gold:
 
@@ -121,7 +129,7 @@ All nine passed. Read this carefully: my prompts could lead the model to a valid
 
 ## 7. Text layer vs page image
 
-![Median score by field, first-page text against page image: text is better in every field, with DOI at 0.57 against 0.06](docs/img/p1_text_vs_image.png)
+![Median score by field, first-page text against page image: text is better in every field, with DOI at 0.57 against 0.06](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_text_vs_image.png)
 
 Giving the model the page as an **image** is clearly worse here: authors 0.43 against 0.72, keywords 0.43 against 0.78, DOI 0.06 against 0.57, and valid JSON in 90 to 95% of cases against 100%. The image prompt averages only about 419 tokens, so I suspect the page is shrunk a lot, but I did not test that.
 
@@ -129,7 +137,7 @@ Giving the model the page as an **image** is clearly worse here: authors 0.43 ag
 
 ## 8. Speed
 
-![Wall time for 40 articles, three runs per setting: text takes about 25 s with every run close; images take 31 to 35 s with one run per setting stalling](docs/img/p1_speed_runs.png)
+![Wall time for 40 articles, three runs per setting: text takes about 25 s with every run close; images take 31 to 35 s with one run per setting stalling](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_speed_runs.png)
 
 After a server start and a discarded warm-up, I ran the same 40 articles three times, 8 at a time:
 
@@ -144,6 +152,8 @@ Prefix caching reuses the computation of a prompt's shared beginning. Every requ
 
 **Test 1: the short instruction.** Three warm runs with and without `--no-enable-prefix-caching`: **no difference** (median 25.1 s with caching, 24.0 s without). The log explains why: `Using KV cache block size: 256`. Caching works in full blocks of 256 tokens, and my instruction is roughly 150 tokens, less than one block, so there was nothing to cache. (This follows from the block size; I did not measure cache hits.)
 
+![Prefix caching works in 256-token blocks: a 150-token instruction fills none, a 680-token one fills two](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_prefix_blocks.png)
+
 **Test 2: a long shared prefix.** I added about 680 tokens of extraction rules to the instruction (the prompt grows from 1,064 to 1,745 tokens), enough for two full blocks.
 
 | prefix caching | wall time for 40 articles (s) | articles/s | TTFT p50 (s) |
@@ -153,7 +163,7 @@ Prefix caching reuses the computation of a prompt's shared beginning. Every requ
 
 With caching the median run takes 19.8 s against 27.3 s, 27% less (one run at 30.0 s was an outlier I did not investigate).
 
-![Long shared prefix: with caching 19.8 s against 27.3 s, but title exact 0.25 against 0.82, authors F1 0.34 against 0.75 and DOI 0.25 against 0.95](docs/img/p1_long_prefix.png)
+![Long shared prefix: with caching 19.8 s against 27.3 s, but title exact 0.25 against 0.82, authors F1 0.34 against 0.75 and DOI 0.25 against 0.95](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_long_prefix.png)
 
 **But the answers got worse.** With caching on, title exact match fell from 0.82 to 0.25, authors F1 from 0.75 to 0.34, affiliations from 0.97 to 0.58 and DOI from 0.95 to 0.25; one run also returned invalid JSON for one article. Decoding is deterministic (temperature 0), so the same prompt should give nearly the same answer with the cache on or off. A drop this large suggests the cache returned wrong data for the shared prefix.
 
@@ -165,8 +175,8 @@ One more thing the rules taught me: with the cache **off**, the long prefix lift
 
 ## 10. What the TPU was doing: an XProf profile
 
-![XProf overview page: TPU duty cycle 53.7%, 98.5% of operation time on device](docs/img/xprof_overview_p1.jpg)
-![XProf time per HLO category: convolution fusion 72.7%](docs/img/xprof_hlo_category_p1.jpg)
+![XProf overview page: TPU duty cycle 53.7%, 98.5% of operation time on device](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/xprof_overview_p1.jpg)
+![XProf time per HLO category: convolution fusion 72.7%](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/xprof_hlo_category_p1.jpg)
 
 I profiled a 16-article run (PyTorch profiler flags in vLLM, `/start_profile` and `/stop_profile`) and opened the `xplane.pb` in XProf 2.24 (device: TPU v5 Lite):
 
