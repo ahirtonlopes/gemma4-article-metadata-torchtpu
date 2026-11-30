@@ -131,7 +131,7 @@ All nine passed. Read this carefully: my prompts could lead the model to a valid
 
 ![Median score by field, first-page text against page image: text is better in every field, with DOI at 0.57 against 0.06](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_text_vs_image.png)
 
-Giving the model the page as an **image** is clearly worse here: authors 0.43 against 0.72, keywords 0.43 against 0.78, DOI 0.06 against 0.57, and valid JSON in 90 to 95% of cases against 100%. The image prompt averages only about 419 tokens, so I suspect the page is shrunk a lot, but I did not test that.
+Giving the model the page as an **image** is clearly worse here: authors 0.43 against 0.72, keywords 0.43 against 0.78, DOI 0.06 against 0.57, and valid JSON in 88 to 95% of cases (two full runs) against 100%. The image prompt averages only about 419 tokens, so I suspect the page is shrunk a lot, but I did not test that.
 
 **Practical rule: if the PDF has a text layer, send the text.** Use images for scans.
 

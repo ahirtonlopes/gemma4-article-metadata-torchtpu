@@ -133,7 +133,7 @@ Os nove passaram. Leia com cuidado: meus prompts podiam levar o modelo a uma res
 
 ![Pontuação mediana por campo, texto da primeira página contra imagem da página: o texto é melhor em todos os campos, com o DOI em 0,57 contra 0,06](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_text_vs_image.png)
 
-Dar a página ao modelo como **imagem** é claramente pior aqui: autores 0,43 contra 0,72, palavras-chave 0,43 contra 0,78, DOI 0,06 contra 0,57, e JSON válido em 90 a 95% dos casos contra 100%. O prompt de imagem tem só uns 419 tokens em média, então suspeito que a página seja bastante reduzida, mas não testei.
+Dar a página ao modelo como **imagem** é claramente pior aqui: autores 0,43 contra 0,72, palavras-chave 0,43 contra 0,78, DOI 0,06 contra 0,57, e JSON válido em 88 a 95% dos casos (duas rodadas completas) contra 100%. O prompt de imagem tem só uns 419 tokens em média, então suspeito que a página seja bastante reduzida, mas não testei.
 
 **Regra prática: se o PDF tem camada de texto, mande o texto.** Use imagem para escaneados.
 
