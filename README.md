@@ -2,7 +2,7 @@
 
 TorchTPU Sprint 26H4. Serve **Gemma 4 E2B** with vLLM-TorchTPU on a free **Colab TPU v5e-1** and extract title, language, authors, affiliations, abstract, keywords, funding and DOI from Brazilian Portuguese open-access articles as schema-constrained JSON.
 
-Articles (EN and PT): [`docs/devto_p1_en.md`](docs/devto_p1_en.md) (English), [`docs/devto_p1_pt.md`](docs/devto_p1_pt.md) (Portuguese). Dev.to link: **[LINK]**.
+Articles (EN and PT): [`docs/devto_p1_en.md`](docs/devto_p1_en.md) (English), [`docs/devto_p1_pt.md`](docs/devto_p1_pt.md) (Portuguese). Dev.to (English): https://dev.to/ahirtonlopes/extract-structured-metadata-from-scientific-pdfs-with-gemma-4-on-a-free-colab-tpu-4016. Portuguese version: coming.
 
 **Open in Colab:** [Full pipeline](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/01_extraction_colab_v5e1.ipynb) · [Warm timing + long-prefix test](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/02_fair_round_colab_v5e1.ipynb) · [Prefix-cache correctness check](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/03_prefix_cache_check_colab_v5e1.ipynb)
 
