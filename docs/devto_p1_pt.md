@@ -5,7 +5,7 @@ description: "Transforme a primeira página de um artigo científico em portugu�
 tags: tpu, vllm, gemma, python
 ---
 
-<!-- Imagens: depois que o repositório existir, troque docs/img/... por https://raw.githubusercontent.com/<USUARIO>/gemma4-scielo-metadata-torchtpu/main/docs/img/... -->
+<!-- Imagens: depois que o repositório existir, troque docs/img/... por https://raw.githubusercontent.com/<USUARIO>/gemma4-article-metadata-torchtpu/main/docs/img/... -->
 
 Todo artigo científico começa com as mesmas coisas: título, autores, afiliações, resumo, palavras-chave, financiamento, DOI. Tirar isso de um PDF e transformar em dado estruturado e limpo é um trabalho chato, e é exatamente o tipo de tarefa que um modelo de linguagem pequeno consegue fazer se você **forçar a saída dele a seguir um schema**.
 
@@ -23,7 +23,7 @@ Neste guia você vai servir o **Gemma 4 E2B** numa **TPU v5e-1 gratuita do Colab
 
 ## A visão geral
 
-![O experimento: o XML do SciELO dá o gabarito; a primeira página do PDF vai ao Gemma 4 no vLLM-TorchTPU com um JSON schema; a resposta é pontuada contra o gabarito](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_pipeline.png)
+![O experimento: o XML do SciELO dá o gabarito; a primeira página do PDF vai ao Gemma 4 no vLLM-TorchTPU com um JSON schema; a resposta é pontuada contra o gabarito](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_pipeline.png)
 
 ## 1. A tarefa, com um exemplo
 
@@ -55,7 +55,7 @@ e devolve isto (encurtado):
 
 Título, idioma, autores e afiliação batem com o gabarito. **Onde errou:** o resumo é o em inglês, embora a instrução peça o resumo no idioma principal do artigo (português). A minha pontuação do resumo usa a melhor correspondência entre os idiomas que o XML tem, então esse erro não custa nada nos números; uma pontuação mais rigorosa o contaria (veja Limites).
 
-![Um artigo real: título, idioma, autores e afiliação estão certos, o resumo voltou em inglês](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_example_io.png)
+![Um artigo real: título, idioma, autores e afiliação estão certos, o resumo voltou em inglês](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_example_io.png)
 
 O modelo lê a **primeira página** (texto ou imagem) e preenche este schema:
 
@@ -82,7 +82,7 @@ O modelo nunca vê o XML; ele vê a primeira página do PDF. O endpoint de PDF d
 
 Abra `notebooks/01_extraction_colab_v5e1.ipynb`, troque o runtime para **TPU v5e-1** e rode em ordem. Ele instala o `vllm-torchtpu` num virtualenv Python 3.12 (o kernel do Colab é 3.13, e só um processo pode ser dono da TPU, então o notebook nunca importa o torch) e imprime as versões instaladas.
 
-![O kernel do Colab envia requisições HTTP a um servidor vLLM num virtualenv Python 3.12, que é dono da TPU v5e-1](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_colab_architecture.png)
+![O kernel do Colab envia requisições HTTP a um servidor vLLM num virtualenv Python 3.12, que é dono da TPU v5e-1](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_colab_architecture.png)
 
 ```bash
 vllm serve google/gemma-4-E2B-it --tensor-parallel-size 1 --port 8000 \
@@ -98,7 +98,7 @@ vllm serve google/gemma-4-E2B-it --tensor-parallel-size 1 --port 8000 \
 
 ## 4. Passo 3: peça JSON e pontue
 
-![O JSON schema só permite os tokens pt, en e es depois da chave language; os demais são bloqueados](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_structured_output.png)
+![O JSON schema só permite os tokens pt, en e es depois da chave language; os demais são bloqueados](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_structured_output.png)
 
 O prompt de sistema leva a instrução; o artigo vem por último, então toda requisição começa com o mesmo texto. A requisição usa `response_format` com `json_schema`. O harness em `src/bench.py` pontua cada campo contra o gabarito:
 
@@ -131,7 +131,7 @@ Os nove passaram. Leia com cuidado: meus prompts podiam levar o modelo a uma res
 
 ## 7. Camada de texto contra imagem da página
 
-![Pontuação mediana por campo, texto da primeira página contra imagem da página: o texto é melhor em todos os campos, com o DOI em 0,57 contra 0,06](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_text_vs_image.png)
+![Pontuação mediana por campo, texto da primeira página contra imagem da página: o texto é melhor em todos os campos, com o DOI em 0,57 contra 0,06](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_text_vs_image.png)
 
 Dar a página ao modelo como **imagem** é claramente pior aqui: autores 0,43 contra 0,72, palavras-chave 0,43 contra 0,78, DOI 0,06 contra 0,57, e JSON válido em 90 a 95% dos casos contra 100%. O prompt de imagem tem só uns 419 tokens em média, então suspeito que a página seja bastante reduzida, mas não testei.
 
@@ -139,7 +139,7 @@ Dar a página ao modelo como **imagem** é claramente pior aqui: autores 0,43 co
 
 ## 8. Velocidade
 
-![Tempo total para 40 artigos, três rodadas por configuração: o texto leva uns 25 s com todas as rodadas próximas; as imagens levam de 31 a 35 s, com uma rodada por configuração travando](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_speed_runs.png)
+![Tempo total para 40 artigos, três rodadas por configuração: o texto leva uns 25 s com todas as rodadas próximas; as imagens levam de 31 a 35 s, com uma rodada por configuração travando](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_speed_runs.png)
 
 Depois de subir o servidor e fazer um aquecimento descartado, rodei os mesmos 40 artigos três vezes, 8 por vez:
 
@@ -154,7 +154,7 @@ O prefix caching reaproveita o cálculo do começo compartilhado de um prompt. T
 
 **Teste 1: a instrução curta.** Três rodadas aquecidas com e sem `--no-enable-prefix-caching`: **sem diferença** (mediana de 25,1 s com cache, 24,0 s sem). O log explica o motivo: `Using KV cache block size: 256`. O cache trabalha em blocos completos de 256 tokens, e a minha instrução tem uns 150 tokens, menos que um bloco, então não havia o que guardar. (Isso decorre do tamanho do bloco; não medi acertos do cache.)
 
-![O prefix caching trabalha em blocos de 256 tokens: uma instrução de 150 tokens não enche nenhum, uma de 680 enche dois](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_prefix_blocks.png)
+![O prefix caching trabalha em blocos de 256 tokens: uma instrução de 150 tokens não enche nenhum, uma de 680 enche dois](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_prefix_blocks.png)
 
 **Teste 2: um prefixo longo compartilhado.** Acrescentei cerca de 680 tokens de regras de extração à instrução (o prompt passa de 1.064 para 1.745 tokens), o suficiente para dois blocos completos.
 
@@ -165,7 +165,7 @@ O prefix caching reaproveita o cálculo do começo compartilhado de um prompt. T
 
 Com cache, a rodada mediana leva 19,8 s contra 27,3 s, 27% menos (uma rodada de 30,0 s foi um ponto fora da curva que não investiguei).
 
-![Prefixo longo compartilhado: com cache 19,8 s contra 27,3 s, mas título exato 0,25 contra 0,82, autores F1 0,34 contra 0,75 e DOI 0,25 contra 0,95](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/p1_long_prefix.png)
+![Prefixo longo compartilhado: com cache 19,8 s contra 27,3 s, mas título exato 0,25 contra 0,82, autores F1 0,34 contra 0,75 e DOI 0,25 contra 0,95](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/p1_long_prefix.png)
 
 **Mas as respostas pioraram.** Com o cache ligado, o título exato caiu de 0,82 para 0,25, o F1 de autores de 0,75 para 0,34, as afiliações de 0,97 para 0,58 e o DOI de 0,95 para 0,25; uma rodada também devolveu JSON inválido num artigo. A decodificação é determinística (temperatura 0), então o mesmo prompt deveria dar uma resposta quase igual com o cache ligado ou desligado. Uma queda dessa magnitude sugere que o cache devolveu dados errados para o prefixo compartilhado.
 
@@ -177,8 +177,8 @@ Mais uma coisa que as regras ensinaram: com o cache **desligado**, o prefixo lon
 
 ## 10. O que a TPU estava fazendo: um perfil do XProf
 
-![Página de visão geral do XProf: duty cycle da TPU de 53,7%, 98,5% do tempo de operações no dispositivo](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/xprof_overview_p1.jpg)
-![Tempo do XProf por categoria de HLO: convolution fusion com 72,7%](https://raw.githubusercontent.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu/main/docs/img/xprof_hlo_category_p1.jpg)
+![Página de visão geral do XProf: duty cycle da TPU de 53,7%, 98,5% do tempo de operações no dispositivo](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/xprof_overview_p1.jpg)
+![Tempo do XProf por categoria de HLO: convolution fusion com 72,7%](https://raw.githubusercontent.com/ahirtonlopes/gemma4-article-metadata-torchtpu/main/docs/img/xprof_hlo_category_p1.jpg)
 
 Perfilei uma rodada de 16 artigos (flags do profiler do PyTorch no vLLM, `/start_profile` e `/stop_profile`) e abri o `xplane.pb` no XProf 2.24 (dispositivo: TPU v5 Lite):
 
@@ -201,7 +201,7 @@ A rodada perfilada não vale como número de desempenho; o profiler deixa o serv
 
 ## 12. Reproduza
 
-Código, notebooks, gabarito e resultados brutos: https://github.com/ahirtonlopes/gemma4-scielo-metadata-torchtpu.
+Código, notebooks, gabarito e resultados brutos: https://github.com/ahirtonlopes/gemma4-article-metadata-torchtpu.
 
 1. Monte as entradas na sua máquina: `python3 src/build_colab_inputs.py --pids data/pids.txt --out data/colab_inputs` (baixa os PDFs e gera o `colab_inputs.zip`).
 2. Abra `notebooks/01_extraction_colab_v5e1.ipynb` (pipeline completo) ou `notebooks/02_fair_round_colab_v5e1.ipynb` (tempos aquecidos e repetidos) no Colab com runtime **TPU v5e-1** e suba o zip quando pedir.

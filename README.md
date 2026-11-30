@@ -4,7 +4,7 @@ TorchTPU Sprint 26H4. Serve **Gemma 4 E2B** with vLLM-TorchTPU on a free **Colab
 
 Articles (draft): [`docs/devto_p1_en.md`](docs/devto_p1_en.md) (English), [`docs/devto_p1_pt.md`](docs/devto_p1_pt.md) (Portuguese). Dev.to link: **[LINK]**.
 
-**Open in Colab:** [Full pipeline](https://colab.research.google.com/github/ahirtonlopes/gemma4-scielo-metadata-torchtpu/blob/main/notebooks/01_extraction_colab_v5e1.ipynb) · [Warm timing + long-prefix test](https://colab.research.google.com/github/ahirtonlopes/gemma4-scielo-metadata-torchtpu/blob/main/notebooks/02_fair_round_colab_v5e1.ipynb) · [Prefix-cache correctness check](https://colab.research.google.com/github/ahirtonlopes/gemma4-scielo-metadata-torchtpu/blob/main/notebooks/03_prefix_cache_check_colab_v5e1.ipynb)
+**Open in Colab:** [Full pipeline](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/01_extraction_colab_v5e1.ipynb) · [Warm timing + long-prefix test](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/02_fair_round_colab_v5e1.ipynb) · [Prefix-cache correctness check](https://colab.research.google.com/github/ahirtonlopes/gemma4-article-metadata-torchtpu/blob/main/notebooks/03_prefix_cache_check_colab_v5e1.ipynb)
 
 ## What this measures (40 articles, SciELO Brazil, CC-BY, 2025+, Portuguese)
 
